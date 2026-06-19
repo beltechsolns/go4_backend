@@ -1,0 +1,352 @@
+{
+  "info": {
+    "name": "Food Delivery API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Express.js food delivery API test collection"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000/api" }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Response time < 2000ms\", function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+          "});",
+          "pm.test(\"Content-Type JSON\", function () {",
+          "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@gmail.com\",\n  \"phone\": \"+251900000000\",\n  \"password\": \"Password123\",\n  \"role\": \"customer\"\n}"
+            },
+            "url": "{{base_url}}/auth/register"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Register Success\", () => pm.response.to.have.status(201));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@gmail.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": "{{base_url}}/auth/login"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test(\"Login Success\", () => pm.response.to.have.status(200));",
+                "const jsonData = pm.response.json();",
+                "if (jsonData.data?.token) pm.environment.set(\"token\", jsonData.data.token);"
+              ],
+              "type": "text/javascript"
+            }
+          }]
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/auth/me"
+          }
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/auth/refresh"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test(\"Refresh Success\", () => pm.response.to.have.status(200));",
+                "const jsonData = pm.response.json();",
+                "if (jsonData.data?.token) pm.environment.set(\"token\", jsonData.data.token);"
+              ],
+              "type": "text/javascript"
+            }
+          }]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get Products",
+          "request": { "method": "GET", "url": "{{base_url}}/products" },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test(\"Products Retrieved\", () => pm.response.to.have.status(200));",
+                "const data = pm.response.json();",
+                "const id = data.data?.products?.[0]?._id;",
+                "if (id) { pm.environment.set(\"product_id\", id); pm.environment.set(\"favorite_product_id\", id); }"
+              ],
+              "type": "text/javascript"
+            }
+          }]
+        },
+        {
+          "name": "Product Details",
+          "request": { "method": "GET", "url": "{{base_url}}/products/{{product_id}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Product Detail Retrieved\", () => pm.response.to.have.status(200));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Categories",
+          "request": { "method": "GET", "url": "{{base_url}}/categories" }
+        }
+      ]
+    },
+    {
+      "name": "Favorites",
+      "item": [
+        { "name": "Get Favorites", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/favorites" } },
+        { "name": "Add Favorite", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/favorites/{{favorite_product_id}}" } },
+        { "name": "Remove Favorite", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/favorites/{{favorite_product_id}}" } }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        { "name": "Get Cart", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/cart" } },
+        {
+          "name": "Add Cart Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"product_id\": \"{{product_id}}\",\n  \"quantity\": 2\n}" },
+            "url": "{{base_url}}/cart/items"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test(\"Cart Item Added\", () => pm.response.to.have.status(201));",
+                "const data = pm.response.json();",
+                "const id = data.data?.id || data.data?._id;",
+                "if (id) pm.environment.set(\"cart_item_id\", id);"
+              ],
+              "type": "text/javascript"
+            }
+          }]
+        },
+        {
+          "name": "Update Cart Item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 5\n}" },
+            "url": "{{base_url}}/cart/items/{{cart_item_id}}"
+          }
+        },
+        {
+          "name": "Delete Cart Item",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/cart/items/{{cart_item_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickup_address\": \"Bole\",\n  \"delivery_address\": \"CMC\",\n  \"product_id\": \"{{product_id}}\",\n  \"quantity\": 2,\n  \"notes\": \"Handle carefully\"\n}"
+            },
+            "url": "{{base_url}}/orders"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test(\"Order Created\", () => pm.response.to.have.status(201));",
+                "const data = pm.response.json();",
+                "const id = data.data?.id || data.data?._id;",
+                "if (id) pm.environment.set(\"order_id\", id);"
+              ],
+              "type": "text/javascript"
+            }
+          }]
+        },
+        { "name": "Get Orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/orders" } },
+        { "name": "Get Order Details", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/orders/{{order_id}}" } },
+        { "name": "Cancel Order", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/orders/{{order_id}}/cancel" } },
+        { "name": "Pending Orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/orders?status=pending" } },
+        { "name": "Delivered Orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/orders?status=delivered" } }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        { "name": "Get Profile", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/profile" } },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated User\",\n  \"phone\": \"+251911111111\"\n}" },
+            "url": "{{base_url}}/profile"
+          }
+        },
+        {
+          "name": "Upload Avatar",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "avatar", "type": "file", "src": [] }]
+            },
+            "url": "{{base_url}}/profile/avatar"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Avatar Uploaded\", () => pm.response.to.have.status(200));"], "type": "text/javascript" } }]
+        }
+      ]
+    },
+    {
+      "name": "Location",
+      "item": [
+        {
+          "name": "Save Location",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"latitude\": 8.9806,\n  \"longitude\": 38.7578\n}" },
+            "url": "{{base_url}}/location"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const data = pm.response.json();",
+                "if (data.data?._id) pm.environment.set(\"location_id\", data.data._id);"
+              ],
+              "type": "text/javascript"
+            }
+          }]
+        },
+        {
+          "name": "Update Address",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 8.9806,\n  \"longitude\": 38.7578,\n  \"address\": \"CMC, Addis Ababa\"\n}"
+            },
+            "url": "{{base_url}}/location/{{location_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rider",
+      "item": [
+        {
+          "name": "Rider Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"rider@example.com\",\n  \"password\": \"password123\"\n}" },
+            "url": "{{base_url}}/auth/login"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const jsonData = pm.response.json();",
+                "if (jsonData.data?.token) pm.environment.set(\"rider_token\", jsonData.data.token);"
+              ],
+              "type": "text/javascript"
+            }
+          }]
+        },
+        { "name": "Dashboard", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{rider_token}}" }], "url": "{{base_url}}/rider/dashboard" } },
+        { "name": "Available Orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{rider_token}}" }], "url": "{{base_url}}/rider/orders/available" } },
+        { "name": "Accept Order", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{rider_token}}" }], "url": "{{base_url}}/rider/orders/{{order_id}}/accept" } },
+        { "name": "Start Delivery", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{rider_token}}" }], "url": "{{base_url}}/rider/orders/{{order_id}}/start" } },
+        { "name": "Complete Delivery", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{rider_token}}" }], "url": "{{base_url}}/rider/orders/{{order_id}}/complete" } },
+        {
+          "name": "Rider Location",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{rider_token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"latitude\": 8.9806,\n  \"longitude\": 38.7578\n}" },
+            "url": "{{base_url}}/rider/location"
+          }
+        }
+      ]
+    }
+  ]
+}

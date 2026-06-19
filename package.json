@@ -1,0 +1,35 @@
+{
+  "name": "go4-backend",
+  "version": "1.0.0",
+  "description": "Express.js backend for Flutter food delivery app",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "seed": "node scripts/seed.js",
+    "test:api": "node scripts/test-api.js",
+    "postman": "node scripts/generate-postman.js"
+  },
+  "keywords": [
+    "express",
+    "mongodb",
+    "food-delivery",
+    "flutter"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-validator": "^7.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^6.3.0",
+    "multer": "^1.4.5-lts.1",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

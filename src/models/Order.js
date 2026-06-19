@@ -1,0 +1,30 @@
+const { ObjectId } = require('mongodb');
+
+class Order {
+  constructor(data) {
+    this._id = data._id || new ObjectId();
+    this.user_id = data.user_id ? new ObjectId(data.user_id) : null;
+    this.rider_id = data.rider_id ? new ObjectId(data.rider_id) : null;
+    this.items = data.items || [];
+    this.total_price = data.total_price || 0;
+    this.delivery_address = data.delivery_address;
+    this.pickup_address = data.pickup_address || '';
+    this.status = data.status || 'pending'; // pending, accepted, picked_up, in_transit, delivered, cancelled
+    this.notes = data.notes || '';
+    this.created_at = data.created_at || new Date();
+    this.updated_at = data.updated_at || new Date();
+  }
+}
+
+class OrderItem {
+  constructor(data) {
+    this._id = data._id || new ObjectId();
+    this.order_id = data.order_id ? new ObjectId(data.order_id) : null;
+    this.product_id = data.product_id ? new ObjectId(data.product_id) : null;
+    this.quantity = data.quantity || 1;
+    this.price = data.price || 0;
+    this.created_at = data.created_at || new Date();
+  }
+}
+
+module.exports = { Order, OrderItem };

@@ -1,0 +1,99 @@
+const express = require('express');
+const { authMiddleware, roleMiddleware } = require('../middleware/auth');
+const authController = require('../controllers/authController');
+const productController = require('../controllers/productController');
+const cartController = require('../controllers/cartController');
+const orderController = require('../controllers/orderController');
+const profileController = require('../controllers/profileController');
+const favoriteController = require('../controllers/favoriteController');
+const locationController = require('../controllers/locationController');
+const riderController = require('../controllers/riderController');
+const multer = require('multer');
+const path = require('path');
+
+const router = express.Router();
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, 'uploads/');
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: parseInt(process.env.MAX_UPLOAD_SIZE) || 10485760 },
+  fileFilter: (req, file, cb) => {
+    const allowedMimes = ['image/jpeg', 'image/png', 'image/gif'];
+    if (allowedMimes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only JPEG, PNG, and GIF are allowed.'));
+    }
+  },
+});
+
+// Auth
+router.post('/auth/register', authController.register);
+router.post('/auth/login', authController.login);
+router.post('/auth/refresh', authMiddleware, authController.refreshToken);
+router.get('/auth/me', authMiddleware, authController.me);
+router.post('/auth/logout', authMiddleware, authController.logout);
+
+// Products
+router.get('/products/categories', productController.getCategories);
+router.get('/products/categories/:id', productController.getCategoryByID);
+router.get('/products', productController.getProducts);
+router.get('/products/:id', productController.getProductByID);
+router.get('/categories', productController.getCategories);
+
+// Cart
+router.get('/cart', authMiddleware, cartController.getCart);
+router.post('/cart', authMiddleware, cartController.addToCart);
+router.post('/cart/items', authMiddleware, cartController.addToCart);
+router.put('/cart/:id', authMiddleware, cartController.updateCartItem);
+router.put('/cart/items/:id', authMiddleware, cartController.updateCartItem);
+router.delete('/cart/:id', authMiddleware, cartController.removeCartItem);
+router.delete('/cart/items/:id', authMiddleware, cartController.removeCartItem);
+router.delete('/cart', authMiddleware, cartController.clearCart);
+
+// Orders
+router.post('/orders', authMiddleware, orderController.createOrder);
+router.get('/orders', authMiddleware, orderController.getOrders);
+router.get('/orders/pending', authMiddleware, roleMiddleware(['rider']), orderController.getPendingOrders);
+router.get('/orders/delivered', authMiddleware, orderController.getDeliveredOrders);
+router.get('/orders/:id', authMiddleware, orderController.getOrderByID);
+router.put('/orders/:id/status', authMiddleware, orderController.updateOrderStatus);
+router.put('/orders/:id/cancel', authMiddleware, orderController.cancelOrder);
+
+// Profile
+router.get('/profile', authMiddleware, profileController.getProfile);
+router.put('/profile', authMiddleware, profileController.updateProfile);
+router.post('/profile/avatar', authMiddleware, upload.single('avatar'), profileController.uploadAvatar);
+
+// Favorites
+router.get('/favorites', authMiddleware, favoriteController.getFavorites);
+router.post('/favorites', authMiddleware, favoriteController.addFavorite);
+router.post('/favorites/:product_id', authMiddleware, favoriteController.addFavoriteByProductId);
+router.delete('/favorites/:id', authMiddleware, favoriteController.removeFavorite);
+
+// Location
+router.get('/locations', authMiddleware, locationController.getLocations);
+router.post('/locations', authMiddleware, locationController.saveLocation);
+router.put('/locations/:id', authMiddleware, locationController.updateLocation);
+router.delete('/locations/:id', authMiddleware, locationController.deleteLocation);
+router.post('/location', authMiddleware, locationController.saveLocation);
+router.put('/location/:id', authMiddleware, locationController.updateLocation);
+
+// Rider
+router.get('/rider/dashboard', authMiddleware, roleMiddleware(['rider']), riderController.getDashboard);
+router.get('/rider/orders/available', authMiddleware, roleMiddleware(['rider']), riderController.getAvailableOrders);
+router.put('/rider/orders/:id/accept', authMiddleware, roleMiddleware(['rider']), riderController.acceptOrder);
+router.put('/rider/orders/:id/start', authMiddleware, roleMiddleware(['rider']), riderController.startDelivery);
+router.put('/rider/orders/:id/complete', authMiddleware, roleMiddleware(['rider']), riderController.completeDelivery);
+router.put('/rider/location', authMiddleware, roleMiddleware(['rider']), riderController.updateLocation);
+
+module.exports = router;
