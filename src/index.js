@@ -45,14 +45,7 @@ const startServer = async () => {
 
     app.listen(PORT, () => {
       console.log(`
-╔════════════════════════════════════════════════════════════╗
-║                  🚀 Server Running! 🚀                      ║
-╠════════════════════════════════════════════════════════════╣
-║  Server Address:  http://localhost:${PORT}                      
-║  Environment:     ${process.env.NODE_ENV || 'development'}                    
-║  API Base:        http://localhost:${PORT}/api/                  
-║  Health Check:    http://localhost:${PORT}/health                  
-╚════════════════════════════════════════════════════════════╝
+        Server is running on port ${PORT}
       `);
     });
   } catch (error) {
