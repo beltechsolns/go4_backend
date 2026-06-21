@@ -47,7 +47,9 @@ class OrderService {
     const skip = (page - 1) * limit;
 
     const filter = { user_id: new ObjectId(userId) };
-    if (status) {
+    if (status === 'active') {
+      filter.status = { $in: ['accepted', 'picked_up', 'in_transit'] };
+    } else if (status) {
       filter.status = status;
     }
 

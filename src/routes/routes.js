@@ -8,6 +8,7 @@ const profileController = require('../controllers/profileController');
 const favoriteController = require('../controllers/favoriteController');
 const locationController = require('../controllers/locationController');
 const riderController = require('../controllers/riderController');
+const notificationController = require('../controllers/notificationController');
 const multer = require('multer');
 const path = require('path');
 
@@ -80,20 +81,32 @@ router.post('/favorites', authMiddleware, favoriteController.addFavorite);
 router.post('/favorites/:product_id', authMiddleware, favoriteController.addFavoriteByProductId);
 router.delete('/favorites/:id', authMiddleware, favoriteController.removeFavorite);
 
-// Location
+// Location / Address
 router.get('/locations', authMiddleware, locationController.getLocations);
 router.post('/locations', authMiddleware, locationController.saveLocation);
 router.put('/locations/:id', authMiddleware, locationController.updateLocation);
 router.delete('/locations/:id', authMiddleware, locationController.deleteLocation);
 router.post('/location', authMiddleware, locationController.saveLocation);
 router.put('/location/:id', authMiddleware, locationController.updateLocation);
+router.get('/address/current', authMiddleware, locationController.getCurrentAddress);
+router.put('/address/current', authMiddleware, locationController.updateCurrentAddress);
+
+// Notifications
+router.get('/notifications', authMiddleware, notificationController.getNotifications);
+router.put('/notifications/:id/read', authMiddleware, notificationController.markAsRead);
 
 // Rider
 router.get('/rider/dashboard', authMiddleware, roleMiddleware(['rider']), riderController.getDashboard);
+router.get('/rider/earnings', authMiddleware, roleMiddleware(['rider']), riderController.getEarnings);
+router.put('/rider/status', authMiddleware, roleMiddleware(['rider']), riderController.updateStatus);
 router.get('/rider/orders/available', authMiddleware, roleMiddleware(['rider']), riderController.getAvailableOrders);
+router.get('/rider/orders/active', authMiddleware, roleMiddleware(['rider']), riderController.getActiveOrders);
+router.get('/rider/orders/completed', authMiddleware, roleMiddleware(['rider']), riderController.getCompletedOrders);
+router.get('/rider/orders/:id', authMiddleware, roleMiddleware(['rider']), riderController.getOrderById);
 router.put('/rider/orders/:id/accept', authMiddleware, roleMiddleware(['rider']), riderController.acceptOrder);
 router.put('/rider/orders/:id/start', authMiddleware, roleMiddleware(['rider']), riderController.startDelivery);
 router.put('/rider/orders/:id/complete', authMiddleware, roleMiddleware(['rider']), riderController.completeDelivery);
+router.post('/rider/location', authMiddleware, roleMiddleware(['rider']), riderController.updateLocation);
 router.put('/rider/location', authMiddleware, roleMiddleware(['rider']), riderController.updateLocation);
 
 module.exports = router;

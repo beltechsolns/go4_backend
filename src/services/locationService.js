@@ -18,12 +18,17 @@ class LocationService {
     const db = getDB();
     const locationsCollection = db.collection('locations');
 
+    const existingCount = await locationsCollection.countDocuments({
+      user_id: new ObjectId(userId),
+    });
+
     const newLocation = new Location({
       user_id: userId,
       latitude,
       longitude,
       label,
       address,
+      is_default: existingCount === 0,
     });
 
     const result = await locationsCollection.insertOne(newLocation);
@@ -73,6 +78,68 @@ class LocationService {
     }
 
     return { success: true };
+  }
+
+  async getCurrentAddress(userId) {
+    const db = getDB();
+    const locationsCollection = db.collection('locations');
+
+    let location = await locationsCollection.findOne({
+      user_id: new ObjectId(userId),
+      is_default: true,
+    });
+
+    if (!location) {
+      location = await locationsCollection.findOne(
+        { user_id: new ObjectId(userId) },
+        { sort: { updated_at: -1 } }
+      );
+    }
+
+    if (!location) {
+      throw new Error('No saved address found');
+    }
+
+    return location;
+  }
+
+  async upsertCurrentAddress(userId, latitude, longitude, label, address) {
+    const db = getDB();
+    const locationsCollection = db.collection('locations');
+
+    const existing = await locationsCollection.findOne({
+      user_id: new ObjectId(userId),
+      is_default: true,
+    });
+
+    if (existing) {
+      await locationsCollection.updateOne(
+        { _id: existing._id },
+        {
+          $set: {
+            latitude,
+            longitude,
+            label: label || existing.label || 'Home',
+            address,
+            updated_at: new Date(),
+          },
+        }
+      );
+      return locationsCollection.findOne({ _id: existing._id });
+    }
+
+    const newLocation = new Location({
+      user_id: userId,
+      latitude,
+      longitude,
+      label: label || 'Home',
+      address,
+      is_default: true,
+    });
+
+    const result = await locationsCollection.insertOne(newLocation);
+    newLocation._id = result.insertedId;
+    return newLocation;
   }
 }
 

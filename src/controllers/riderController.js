@@ -23,10 +23,77 @@ exports.getAvailableOrders = async (req, res) => {
   }
 };
 
+exports.getActiveOrders = async (req, res) => {
+  try {
+    const { page = 1, limit = 10 } = req.query;
+    const result = await riderService.getActiveOrders(
+      req.user.user_id,
+      parseInt(page),
+      parseInt(limit)
+    );
+    successResponse(res, result);
+  } catch (error) {
+    badRequest(res, error.message);
+  }
+};
+
+exports.getCompletedOrders = async (req, res) => {
+  try {
+    const { page = 1, limit = 10 } = req.query;
+    const result = await riderService.getCompletedOrders(
+      req.user.user_id,
+      parseInt(page),
+      parseInt(limit)
+    );
+    successResponse(res, result);
+  } catch (error) {
+    badRequest(res, error.message);
+  }
+};
+
+exports.getOrderById = async (req, res) => {
+  try {
+    const order = await riderService.getOrderById(req.params.id, req.user.user_id);
+    successResponse(res, order);
+  } catch (error) {
+    if (error.message.includes('not found')) {
+      return notFound(res, error.message);
+    }
+    badRequest(res, error.message);
+  }
+};
+
+exports.getEarnings = async (req, res) => {
+  try {
+    const earnings = await riderService.getEarnings(req.user.user_id);
+    successResponse(res, earnings);
+  } catch (error) {
+    badRequest(res, error.message);
+  }
+};
+
+exports.updateStatus = async (req, res) => {
+  try {
+    const { is_online } = req.body;
+
+    if (is_online == null) {
+      return badRequest(res, 'is_online is required');
+    }
+
+    const status = await riderService.updateStatus(req.user.user_id, is_online);
+    successResponse(res, status, is_online ? 'Rider is now online' : 'Rider is now offline');
+  } catch (error) {
+    if (error.message.includes('not found')) {
+      return notFound(res, error.message);
+    }
+    badRequest(res, error.message);
+  }
+};
+
 exports.acceptOrder = async (req, res) => {
   try {
-    const order = await riderService.acceptOrder(req.params.id, req.user.user_id);
-    successResponse(res, order, 'Order accepted');
+    const result = await riderService.acceptOrder(req.params.id, req.user.user_id);
+    successResponse(res, result, result.message);
   } catch (error) {
     if (error.message.includes('not found')) {
       return notFound(res, error.message);
@@ -37,8 +104,8 @@ exports.acceptOrder = async (req, res) => {
 
 exports.startDelivery = async (req, res) => {
   try {
-    const order = await riderService.startDelivery(req.params.id, req.user.user_id);
-    successResponse(res, order, 'Delivery started');
+    const result = await riderService.startDelivery(req.params.id, req.user.user_id);
+    successResponse(res, result, result.message);
   } catch (error) {
     if (error.message.includes('not found')) {
       return notFound(res, error.message);
@@ -49,8 +116,8 @@ exports.startDelivery = async (req, res) => {
 
 exports.completeDelivery = async (req, res) => {
   try {
-    const order = await riderService.completeDelivery(req.params.id, req.user.user_id);
-    successResponse(res, order, 'Delivery completed');
+    const result = await riderService.completeDelivery(req.params.id, req.user.user_id);
+    successResponse(res, result, result.message);
   } catch (error) {
     if (error.message.includes('not found')) {
       return notFound(res, error.message);

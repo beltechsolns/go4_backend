@@ -78,3 +78,40 @@ exports.deleteLocation = async (req, res) => {
     badRequest(res, error.message);
   }
 };
+
+exports.getCurrentAddress = async (req, res) => {
+  try {
+    const location = await locationService.getCurrentAddress(req.user.user_id);
+    successResponse(res, location);
+  } catch (error) {
+    if (error.message.includes('not found')) {
+      return notFound(res, error.message);
+    }
+    badRequest(res, error.message);
+  }
+};
+
+exports.updateCurrentAddress = async (req, res) => {
+  try {
+    const { latitude, longitude, label, address } = req.body;
+
+    if (latitude == null || longitude == null) {
+      return badRequest(res, 'Latitude and longitude required');
+    }
+
+    const resolvedAddress =
+      address || `${latitude}, ${longitude}`;
+
+    const location = await locationService.upsertCurrentAddress(
+      req.user.user_id,
+      latitude,
+      longitude,
+      label,
+      resolvedAddress
+    );
+
+    successResponse(res, location, 'Address updated');
+  } catch (error) {
+    badRequest(res, error.message);
+  }
+};

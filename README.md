@@ -15,6 +15,12 @@ Server: `http://localhost:8000`
 API base: `http://localhost:8000/api`  
 Health: `http://localhost:8000/health`
 
+## Frontend team — send these files
+
+1. **`API_FRONTEND_REFERENCE.md`** — complete endpoint list, request bodies, auth header
+2. **`Food-Delivery-API.postman_collection.json`** — import into Postman for live testing
+3. **`Food-Delivery-API.postman_environment.json`** — Postman environment variables
+
 ## Postman
 
 Import these files into Postman:
