@@ -1,11 +1,22 @@
 const { successResponse, badRequest, notFound } = require('../utils/response');
 const {
   toPublicUrl,
-  getUploadPath,
+  getFilePath,
   formatProduct,
   formatCategory,
 } = require('../utils/url');
+const fileStorageService = require('../services/fileStorageService');
 const productService = require('../services/productService');
+
+async function saveUploadedImage(file) {
+  const fileId = await fileStorageService.saveImage(
+    file.buffer,
+    file.mimetype,
+    file.originalname
+  );
+
+  return getFilePath(fileId);
+}
 
 exports.getCategories = async (req, res) => {
   try {
@@ -76,7 +87,7 @@ exports.createProduct = async (req, res) => {
       return badRequest(res, 'Product image is required');
     }
 
-    const imagePath = getUploadPath(req.file.filename);
+    const imagePath = await saveUploadedImage(req.file);
     const product = await productService.createProduct(
       name,
       description,
@@ -99,7 +110,7 @@ exports.uploadProductImage = async (req, res) => {
       return badRequest(res, 'Product image is required');
     }
 
-    const imagePath = getUploadPath(req.file.filename);
+    const imagePath = await saveUploadedImage(req.file);
     const product = await productService.updateProductImage(id, imagePath);
 
     successResponse(res, formatProduct(product, req), 'Product image updated');

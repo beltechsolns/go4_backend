@@ -8,6 +8,8 @@
     "dev": "nodemon src/index.js",
     "seed": "node scripts/seed.js",
     "test:api": "node scripts/test-api.js",
+    "test:images": "node scripts/test-images-deployed.js",
+    "add:image": "node scripts/add-server-image.js",
     "postman": "node scripts/generate-postman.js"
   },
   "keywords": [

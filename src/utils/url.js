@@ -4,7 +4,11 @@ function isLocalHost(url) {
 
 function getBaseUrl(req) {
   if (process.env.BASE_URL) {
-    return process.env.BASE_URL.replace(/\/$/, '');
+    let base = process.env.BASE_URL.replace(/\/$/, '');
+    if (base.startsWith('http://') && !isLocalHost(base)) {
+      base = base.replace('http://', 'https://');
+    }
+    return base;
   }
 
   const protocol =
@@ -27,8 +31,8 @@ function toPublicUrl(pathOrUrl, req) {
   }
 
   const base = getBaseUrl(req);
-  const path = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
-  let url = `${base}${path}`;
+  const imagePath = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
+  let url = `${base}${imagePath}`;
 
   if (url.startsWith('http://') && !isLocalHost(url)) {
     url = url.replace('http://', 'https://');
@@ -37,8 +41,8 @@ function toPublicUrl(pathOrUrl, req) {
   return url;
 }
 
-function getUploadPath(filename) {
-  return `/uploads/${filename}`;
+function getFilePath(fileId) {
+  return `/files/${fileId}`;
 }
 
 function formatProduct(product, req) {
@@ -88,7 +92,7 @@ function formatFavorite(favorite, req) {
 module.exports = {
   getBaseUrl,
   toPublicUrl,
-  getUploadPath,
+  getFilePath,
   formatProduct,
   formatCategory,
   formatCartItem,
