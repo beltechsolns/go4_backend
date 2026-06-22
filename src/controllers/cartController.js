@@ -1,10 +1,11 @@
 const { successResponse, badRequest, notFound } = require('../utils/response');
+const { formatCartItem } = require('../utils/url');
 const cartService = require('../services/cartService');
 
 exports.getCart = async (req, res) => {
   try {
     const cart = await cartService.getCart(req.user.user_id);
-    successResponse(res, cart);
+    successResponse(res, cart.map((item) => formatCartItem(item, req)));
   } catch (error) {
     badRequest(res, error.message);
   }

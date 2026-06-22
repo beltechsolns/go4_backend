@@ -1,5 +1,5 @@
-const path = require('path');
 const { successResponse, badRequest } = require('../utils/response');
+const { toPublicUrl, getUploadPath } = require('../utils/url');
 const profileService = require('../services/profileService');
 
 exports.getProfile = async (req, res) => {
@@ -11,7 +11,7 @@ exports.getProfile = async (req, res) => {
       name: user.name,
       email: user.email,
       phone: user.phone,
-      avatar: user.avatar,
+      avatar: toPublicUrl(user.avatar, req),
       role: user.role,
     });
   } catch (error) {
@@ -40,10 +40,14 @@ exports.uploadAvatar = async (req, res) => {
       return badRequest(res, 'No file uploaded');
     }
 
-    const avatarPath = `/uploads/${req.file.filename}`;
+    const avatarPath = getUploadPath(req.file.filename);
     await profileService.updateAvatar(req.user.user_id, avatarPath);
 
-    successResponse(res, { avatar: avatarPath }, 'Avatar updated');
+    successResponse(
+      res,
+      { avatar: toPublicUrl(avatarPath, req) },
+      'Avatar updated'
+    );
   } catch (error) {
     badRequest(res, error.message);
   }

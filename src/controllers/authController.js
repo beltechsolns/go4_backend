@@ -1,5 +1,6 @@
 const { generateToken, refreshToken } = require('../utils/jwt');
 const { successResponse, badRequest, unauthorized, conflict } = require('../utils/response');
+const { toPublicUrl } = require('../utils/url');
 const authService = require('../services/authService');
 
 exports.register = async (req, res) => {
@@ -72,7 +73,7 @@ exports.me = async (req, res) => {
       email: user.email,
       phone: user.phone,
       role: user.role,
-      avatar: user.avatar,
+      avatar: toPublicUrl(user.avatar, req),
     });
   } catch (error) {
     badRequest(res, error.message);

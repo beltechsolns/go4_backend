@@ -49,6 +49,18 @@ router.get('/products/categories', productController.getCategories);
 router.get('/products/categories/:id', productController.getCategoryByID);
 router.get('/products', productController.getProducts);
 router.get('/products/:id', productController.getProductByID);
+router.post(
+  '/products',
+  authMiddleware,
+  upload.single('image'),
+  productController.createProduct
+);
+router.post(
+  '/products/:id/image',
+  authMiddleware,
+  upload.single('image'),
+  productController.uploadProductImage
+);
 router.get('/categories', productController.getCategories);
 
 // Cart

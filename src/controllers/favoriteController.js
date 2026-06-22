@@ -1,10 +1,11 @@
 const { successResponse, badRequest, notFound, conflict } = require('../utils/response');
+const { formatFavorite } = require('../utils/url');
 const favoriteService = require('../services/favoriteService');
 
 exports.getFavorites = async (req, res) => {
   try {
     const favorites = await favoriteService.getFavorites(req.user.user_id);
-    successResponse(res, favorites);
+    successResponse(res, favorites.map((favorite) => formatFavorite(favorite, req)));
   } catch (error) {
     badRequest(res, error.message);
   }

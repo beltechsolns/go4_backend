@@ -108,6 +108,23 @@ class ProductService {
 
     return newProduct;
   }
+
+  async updateProductImage(productId, image) {
+    const db = getDB();
+    const productsCollection = db.collection('products');
+
+    const result = await productsCollection.findOneAndUpdate(
+      { _id: new ObjectId(productId) },
+      { $set: { image, updated_at: new Date() } },
+      { returnDocument: 'after' }
+    );
+
+    if (!result) {
+      throw new Error('Product not found');
+    }
+
+    return result;
+  }
 }
 
 module.exports = new ProductService();
