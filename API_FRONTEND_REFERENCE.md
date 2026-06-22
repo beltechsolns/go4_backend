@@ -1,6 +1,6 @@
 # Food Delivery App — Frontend API Reference
 
-**Base URL:** `http://localhost:8000/api`  
+**Base URL:** `https://go4-backend.onrender.com`  
 **Auth header (protected routes):** `Authorization: Bearer <JWT_TOKEN>`
 
 All responses use this wrapper:
