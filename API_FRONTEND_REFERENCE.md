@@ -57,6 +57,27 @@ Use `"role": "rider"` for delivery riders.
 
 Query params for products: `?page=1&limit=10&category_id=...&search=...`
 
+**Categories response**
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": {
+    "categories": [
+      {
+        "_id": "...",
+        "name": "Burgers",
+        "image": "https://go4-backend.onrender.com/files/...",
+        "description": "Delicious burgers"
+      }
+    ],
+    "count": 4
+  }
+}
+```
+
+Use `response.data.categories` in the frontend (not `response.data` directly).
+
 ---
 
 ## Favorites

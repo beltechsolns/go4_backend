@@ -21,7 +21,12 @@ async function saveUploadedImage(file) {
 exports.getCategories = async (req, res) => {
   try {
     const categories = await productService.getAllCategories();
-    successResponse(res, categories.map((category) => formatCategory(category, req)));
+    const formatted = categories.map((category) => formatCategory(category, req));
+
+    successResponse(res, {
+      categories: formatted,
+      count: formatted.length,
+    });
   } catch (error) {
     badRequest(res, error.message);
   }
