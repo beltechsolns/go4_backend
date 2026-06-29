@@ -53,6 +53,7 @@ router.get('/special-offers', productController.getSpecialOffers);
 router.get('/restaurants', restaurantController.getRestaurants);
 router.get('/restaurants/:id', restaurantController.getRestaurantByID);
 router.get('/restaurants/:id/products', restaurantController.getRestaurantProducts);
+router.post('/restaurants', authMiddleware, upload.single('image'), restaurantController.createRestaurant);
 
 // Cart
 router.get('/cart', authMiddleware, cartController.getCart);
