@@ -98,7 +98,26 @@ class RiderService {
       .find({ order_id: order._id })
       .toArray();
 
-    return { ...order, id: order._id, items };
+    const productIds = items.map((i) => i.product_id).filter(Boolean);
+    const products = productIds.length > 0
+      ? await db.collection('products').find({ _id: { $in: productIds } }).toArray()
+      : [];
+    const productMap = {};
+    for (const p of products) {
+      productMap[p._id.toString()] = p;
+    }
+
+    const hydratedItems = items.map((item) => {
+      const product = productMap[item.product_id?.toString()];
+      return {
+        ...item,
+        product,
+        product_name: product?.name || 'Unknown',
+        product_image: product?.image || null,
+      };
+    });
+
+    return { ...order, id: order._id, items: hydratedItems };
   }
 
   async getEarnings(riderId) {

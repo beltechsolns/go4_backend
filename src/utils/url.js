@@ -19,15 +19,18 @@ function getBaseUrl(req) {
 }
 
 function toPublicUrl(pathOrUrl, req) {
-  if (!pathOrUrl) {
-    return null;
-  }
+  if (!pathOrUrl) return null;
 
   if (pathOrUrl.startsWith('http://') || pathOrUrl.startsWith('https://')) {
     if (pathOrUrl.startsWith('http://') && !isLocalHost(pathOrUrl)) {
       return pathOrUrl.replace('http://', 'https://');
     }
     return pathOrUrl;
+  }
+
+  if (pathOrUrl.startsWith('/static/')) {
+    const base = getBaseUrl(req);
+    return `${base}${pathOrUrl}`;
   }
 
   const base = getBaseUrl(req);
@@ -45,56 +48,8 @@ function getFilePath(fileId) {
   return `/files/${fileId}`;
 }
 
-function formatProduct(product, req) {
-  if (!product) {
-    return product;
-  }
-
-  return {
-    ...product,
-    image: toPublicUrl(product.image, req),
-  };
-}
-
-function formatCategory(category, req) {
-  if (!category) {
-    return category;
-  }
-
-  return {
-    ...category,
-    image: toPublicUrl(category.image, req),
-  };
-}
-
-function formatCartItem(item, req) {
-  if (!item) {
-    return item;
-  }
-
-  return {
-    ...item,
-    product: formatProduct(item.product, req),
-  };
-}
-
-function formatFavorite(favorite, req) {
-  if (!favorite) {
-    return favorite;
-  }
-
-  return {
-    ...favorite,
-    product: formatProduct(favorite.product, req),
-  };
-}
-
 module.exports = {
   getBaseUrl,
   toPublicUrl,
   getFilePath,
-  formatProduct,
-  formatCategory,
-  formatCartItem,
-  formatFavorite,
 };

@@ -5,6 +5,7 @@ const productController = require('../controllers/productController');
 const cartController = require('../controllers/cartController');
 const orderController = require('../controllers/orderController');
 const profileController = require('../controllers/profileController');
+const restaurantController = require('../controllers/restaurantController');
 const favoriteController = require('../controllers/favoriteController');
 const locationController = require('../controllers/locationController');
 const riderController = require('../controllers/riderController');
@@ -32,25 +33,26 @@ router.post('/auth/login', authController.login);
 router.post('/auth/refresh', authMiddleware, authController.refreshToken);
 router.get('/auth/me', authMiddleware, authController.me);
 router.post('/auth/logout', authMiddleware, authController.logout);
+router.post('/auth/forgot-password', authController.forgotPassword);
+router.post('/auth/reset-password', authController.resetPassword);
 
 // Products
 router.get('/products/categories', productController.getCategories);
 router.get('/products/categories/:id', productController.getCategoryByID);
 router.get('/products', productController.getProducts);
 router.get('/products/:id', productController.getProductByID);
-router.post(
-  '/products',
-  authMiddleware,
-  upload.single('image'),
-  productController.createProduct
-);
-router.post(
-  '/products/:id/image',
-  authMiddleware,
-  upload.single('image'),
-  productController.uploadProductImage
-);
+router.post('/products', authMiddleware, upload.single('image'), productController.createProduct);
+router.post('/products/:id/image', authMiddleware, upload.single('image'), productController.uploadProductImage);
+router.patch('/products/:id/special-offer', authMiddleware, productController.toggleSpecialOffer);
 router.get('/categories', productController.getCategories);
+
+// Special Offers
+router.get('/special-offers', productController.getSpecialOffers);
+
+// Restaurants
+router.get('/restaurants', restaurantController.getRestaurants);
+router.get('/restaurants/:id', restaurantController.getRestaurantByID);
+router.get('/restaurants/:id/products', restaurantController.getRestaurantProducts);
 
 // Cart
 router.get('/cart', authMiddleware, cartController.getCart);

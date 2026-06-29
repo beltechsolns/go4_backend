@@ -12,7 +12,6 @@ const {
   legacyImagesDir,
   ensureDir,
   resolveStaticImage,
-  logStaticAssets,
 } = require('./utils/staticAssets');
 
 const app = express();
@@ -28,7 +27,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use('/uploads', express.static(uploadsDir));
-
+app.use('/static', express.static(path.join(__dirname, '..', 'static'), { index: false }));
 app.use('/images', express.static(staticImagesDir, { index: false }));
 app.use('/images', express.static(legacyImagesDir, { index: false }));
 
@@ -36,10 +35,7 @@ app.get('/images/:filename', (req, res, next) => {
   const filename = path.basename(req.params.filename);
   const filePath = resolveStaticImage(filename);
 
-  if (!filePath) {
-    return next();
-  }
-
+  if (!filePath) return next();
   return res.sendFile(filePath);
 });
 
@@ -76,10 +72,7 @@ app.use('/api/v1', routes);
 app.use(errorMiddleware);
 
 app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: 'Route not found',
-  });
+  res.status(404).json({ success: false, message: 'Route not found' });
 });
 
 const PORT = process.env.PORT || 8000;
@@ -88,7 +81,6 @@ const startServer = async () => {
   try {
     await connectDB();
     console.log('MongoDB connected');
-    logStaticAssets();
 
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);

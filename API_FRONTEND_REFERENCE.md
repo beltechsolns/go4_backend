@@ -1,6 +1,6 @@
 # Food Delivery App — Frontend API Reference
 
-**Base URL:** `https://go4-backend.onrender.com`  
+**Base URL:** `https://go4-backend.onrender.com` or `http://localhost:8000`
 **Auth header (protected routes):** `Authorization: Bearer <JWT_TOKEN>`
 
 All responses use this wrapper:
@@ -24,6 +24,8 @@ All responses use this wrapper:
 | POST | `/auth/refresh` | Yes |
 | GET | `/auth/me` | Yes |
 | POST | `/auth/logout` | Yes |
+| POST | `/auth/forgot-password` | No |
+| POST | `/auth/reset-password` | No |
 
 **Register**
 ```json
@@ -45,6 +47,17 @@ Use `"role": "rider"` for delivery riders.
 }
 ```
 
+**Forgot Password**
+```json
+{ "email": "john@gmail.com" }
+```
+Always returns 200 (no user enumeration).
+
+**Reset Password**
+```json
+{ "token": "<token_from_email>", "password": "NewPassword123" }
+```
+
 ---
 
 ## Products
@@ -54,29 +67,75 @@ Use `"role": "rider"` for delivery riders.
 | GET | `/products` | No |
 | GET | `/products/{id}` | No |
 | GET | `/categories` | No |
+| GET | `/special-offers` | No |
 
 Query params for products: `?page=1&limit=10&category_id=...&search=...`
 
-**Categories response**
+**Product response shape:**
 ```json
 {
-  "success": true,
-  "message": "Success",
-  "data": {
-    "categories": [
-      {
-        "_id": "...",
-        "name": "Burgers",
-        "image": "https://go4-backend.onrender.com/files/...",
-        "description": "Delicious burgers"
-      }
-    ],
-    "count": 4
-  }
+  "id": "...",
+  "name": "Classic Burger",
+  "description": "Juicy burger with cheese",
+  "price": 8.99,
+  "discountPrice": null,
+  "image": "https://go4-backend.onrender.com/static/images/placeholder.png",
+  "isSpecialOffer": false,
+  "restaurant_id": null,
+  "category_id": "...",
+  "rating": 4.5,
+  "reviews_count": 120,
+  "available": true
 }
 ```
 
-Use `response.data.categories` in the frontend (not `response.data` directly).
+**Special Offers response (`data`):**
+```json
+{
+  "products": [ { ... product shape ... } ],
+  "pagination": { "total": 1, "page": 1, "limit": 20, "pages": 1 }
+}
+```
+
+**Categories response (`data`):**
+```json
+{
+  "categories": [
+    {
+      "id": "...",
+      "name": "Burgers",
+      "image": "https://go4-backend.onrender.com/files/...",
+      "description": "Delicious burgers"
+    }
+  ],
+  "count": 4
+}
+```
+
+---
+
+## Restaurants
+
+| Method | Endpoint | Auth |
+|--------|----------|------|
+| GET | `/restaurants` | No |
+| GET | `/restaurants/{id}` | No |
+| GET | `/restaurants/{id}/products` | No |
+
+**Restaurant response:**
+```json
+{
+  "id": "...",
+  "name": "Burger House",
+  "description": "Best burgers in town",
+  "image": "https://...",
+  "address": "123 Main St",
+  "rating": 4.5,
+  "reviews_count": 200
+}
+```
+
+**Restaurant products returns paginated products scoped to that restaurant.**
 
 ---
 
@@ -87,6 +146,8 @@ Use `response.data.categories` in the frontend (not `response.data` directly).
 | GET | `/favorites` | Yes |
 | POST | `/favorites/{productId}` | Yes |
 | DELETE | `/favorites/{productId}` | Yes |
+
+Favorites returns products with the same product response shape as above.
 
 ---
 
@@ -111,6 +172,8 @@ Use `response.data.categories` in the frontend (not `response.data` directly).
 
 > `product_id` must be the MongoDB `_id` string from `/products`, not a numeric `1`.
 
+Cart items include the full product object inside them.
+
 ---
 
 ## Orders (Customer)
@@ -134,6 +197,31 @@ Use `response.data.categories` in the frontend (not `response.data` directly).
   "product_id": "<mongodb_id>",
   "quantity": 2,
   "notes": "Handle carefully"
+}
+```
+Omitting `product_id`/`quantity` will create an order from the user's cart.
+
+**Order response (fully hydrated):**
+```json
+{
+  "id": "...",
+  "status": "pending",
+  "totalPrice": 29.97,
+  "deliveryAddress": "CMC",
+  "pickupAddress": "Bole",
+  "notes": "",
+  "items": [
+    {
+      "productId": "...",
+      "productName": "Classic Burger",
+      "productImage": "https://...",
+      "quantity": 2,
+      "price": 8.99,
+      "lineTotal": 17.98
+    }
+  ],
+  "createdAt": "2025-01-01T00:00:00.000Z",
+  "updatedAt": "2025-01-01T00:00:00.000Z"
 }
 ```
 

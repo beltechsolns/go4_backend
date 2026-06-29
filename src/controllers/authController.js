@@ -1,97 +1,69 @@
-const { generateToken, refreshToken } = require('../utils/jwt');
+const { generateToken } = require('../utils/jwt');
 const { successResponse, badRequest, unauthorized, conflict } = require('../utils/response');
-const { toPublicUrl } = require('../utils/url');
+const { serializeUser } = require('../utils/image');
 const authService = require('../services/authService');
+const asyncHandler = require('../utils/asyncHandler');
 
-exports.register = async (req, res) => {
-  try {
-    const { name, email, phone, password, role } = req.body;
-
-    if (!name || !email || !phone || !password) {
-      return badRequest(res, 'Missing required fields');
-    }
-
-    const user = await authService.register(name, email, phone, password, role);
-    const token = generateToken(user._id.toString(), user.email, user.role);
-
-    successResponse(
-      res,
-      {
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email,
-          phone: user.phone,
-          role: user.role,
-        },
-        token,
-      },
-      'User registered successfully',
-      201
-    );
-  } catch (error) {
-    if (error.message.includes('already registered')) {
-      return conflict(res, error.message);
-    }
-    badRequest(res, error.message);
+exports.register = asyncHandler(async (req, res) => {
+  const { name, email, phone, password, role } = req.body;
+  if (!name || !email || !phone || !password) {
+    return badRequest(res, 'Missing required fields');
   }
-};
 
-exports.login = async (req, res) => {
-  try {
-    const { email, password } = req.body;
+  const user = await authService.register(name, email, phone, password, role);
+  const token = generateToken(user._id.toString(), user.email, user.role);
 
-    if (!email || !password) {
-      return badRequest(res, 'Email and password required');
-    }
+  successResponse(res, {
+    user: serializeUser(user, req),
+    token,
+  }, 'User registered successfully', 201);
+});
 
-    const user = await authService.login(email, password);
-    const token = generateToken(user._id.toString(), user.email, user.role);
-
-    successResponse(res, {
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        role: user.role,
-      },
-      token,
-    });
-  } catch (error) {
-    unauthorized(res, error.message);
+exports.login = asyncHandler(async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) {
+    return badRequest(res, 'Email and password required');
   }
-};
 
-exports.me = async (req, res) => {
-  try {
-    const user = await authService.getUserByID(req.user.user_id);
+  const user = await authService.login(email, password);
+  const token = generateToken(user._id.toString(), user.email, user.role);
 
-    successResponse(res, {
-      id: user._id,
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-      role: user.role,
-      avatar: toPublicUrl(user.avatar, req),
-    });
-  } catch (error) {
-    badRequest(res, error.message);
-  }
-};
+  successResponse(res, {
+    user: serializeUser(user, req),
+    token,
+  });
+});
 
-exports.refreshToken = async (req, res) => {
-  try {
-    const user = await authService.getUserByID(req.user.user_id);
-    const token = generateToken(user._id.toString(), user.email, user.role);
+exports.me = asyncHandler(async (req, res) => {
+  const user = await authService.getUserByID(req.user.user_id);
+  successResponse(res, serializeUser(user, req));
+});
 
-    successResponse(res, { token }, 'Token refreshed');
-  } catch (error) {
-    badRequest(res, error.message);
-  }
-};
+exports.refreshToken = asyncHandler(async (req, res) => {
+  const user = await authService.getUserByID(req.user.user_id);
+  const token = generateToken(user._id.toString(), user.email, user.role);
+  successResponse(res, { token }, 'Token refreshed');
+});
 
 exports.logout = (req, res) => {
-  // In JWT, logout is handled client-side by deleting the token
   successResponse(res, {}, 'Logged out successfully');
 };
+
+exports.forgotPassword = asyncHandler(async (req, res) => {
+  const { email } = req.body;
+  if (!email) return badRequest(res, 'Email required');
+  await authService.forgotPassword(email);
+  successResponse(res, {}, 'If the email exists, a reset link has been sent');
+});
+
+exports.resetPassword = asyncHandler(async (req, res) => {
+  const { token, password } = req.body;
+  if (!token || !password) {
+    return badRequest(res, 'Token and new password required');
+  }
+  if (password.length < 6) {
+    return badRequest(res, 'Password must be at least 6 characters');
+  }
+  await authService.resetPassword(token, password);
+  successResponse(res, {}, 'Password has been reset successfully');
+});

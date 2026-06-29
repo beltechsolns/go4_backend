@@ -1,60 +1,29 @@
 const { successResponse, badRequest } = require('../utils/response');
+const { serializeUser } = require('../utils/image');
 const { toPublicUrl, getFilePath } = require('../utils/url');
 const fileStorageService = require('../services/fileStorageService');
 const profileService = require('../services/profileService');
+const asyncHandler = require('../utils/asyncHandler');
 
-exports.getProfile = async (req, res) => {
-  try {
-    const user = await profileService.getProfile(req.user.user_id);
+exports.getProfile = asyncHandler(async (req, res) => {
+  const user = await profileService.getProfile(req.user.user_id);
+  successResponse(res, serializeUser(user, req));
+});
 
-    successResponse(res, {
-      id: user._id,
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-      avatar: toPublicUrl(user.avatar, req),
-      role: user.role,
-    });
-  } catch (error) {
-    badRequest(res, error.message);
-  }
-};
+exports.updateProfile = asyncHandler(async (req, res) => {
+  const { name, phone } = req.body;
+  if (!name || !phone) return badRequest(res, 'Name and phone required');
 
-exports.updateProfile = async (req, res) => {
-  try {
-    const { name, phone } = req.body;
+  await profileService.updateProfile(req.user.user_id, name, phone);
+  successResponse(res, {}, 'Profile updated');
+});
 
-    if (!name || !phone) {
-      return badRequest(res, 'Name and phone required');
-    }
+exports.uploadAvatar = asyncHandler(async (req, res) => {
+  if (!req.file) return badRequest(res, 'No file uploaded');
 
-    await profileService.updateProfile(req.user.user_id, name, phone);
-    successResponse(res, {}, 'Profile updated');
-  } catch (error) {
-    badRequest(res, error.message);
-  }
-};
+  const fileId = await fileStorageService.saveImage(req.file.buffer, req.file.mimetype, req.file.originalname);
+  const avatarPath = getFilePath(fileId);
+  await profileService.updateAvatar(req.user.user_id, avatarPath);
 
-exports.uploadAvatar = async (req, res) => {
-  try {
-    if (!req.file) {
-      return badRequest(res, 'No file uploaded');
-    }
-
-    const fileId = await fileStorageService.saveImage(
-      req.file.buffer,
-      req.file.mimetype,
-      req.file.originalname
-    );
-    const avatarPath = getFilePath(fileId);
-    await profileService.updateAvatar(req.user.user_id, avatarPath);
-
-    successResponse(
-      res,
-      { avatar: toPublicUrl(avatarPath, req) },
-      'Avatar updated'
-    );
-  } catch (error) {
-    badRequest(res, error.message);
-  }
-};
+  successResponse(res, { avatar: toPublicUrl(avatarPath, req) }, 'Avatar updated');
+});
