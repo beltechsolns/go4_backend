@@ -68,11 +68,7 @@ class AuthService {
 
     await db.collection('password_resets').insertOne(reset);
 
-    try {
-      await emailService.sendPasswordResetEmail(email, rawToken);
-    } catch (err) {
-      console.error('[AuthService] Failed to send reset email:', err.message);
-    }
+    await emailService.sendPasswordResetEmail(email, rawToken);
 
     return { success: true };
   }

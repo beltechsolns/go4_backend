@@ -17,20 +17,35 @@ class ProfileService {
     return user;
   }
 
-  async updateProfile(userId, name, phone) {
+  async updateProfile(userId, updates) {
     const db = getDB();
     const usersCollection = db.collection('users');
 
-    const result = await usersCollection.updateOne(
+    const allowedFields = ['name', 'phone'];
+    const setData = {};
+    for (const field of allowedFields) {
+      if (updates[field] !== undefined) {
+        setData[field] = updates[field];
+      }
+    }
+
+    if (Object.keys(setData).length === 0) {
+      throw new Error('No valid fields to update');
+    }
+
+    setData.updated_at = new Date();
+
+    const result = await usersCollection.findOneAndUpdate(
       { _id: new ObjectId(userId) },
-      { $set: { name, phone, updated_at: new Date() } }
+      { $set: setData },
+      { returnDocument: 'after' }
     );
 
-    if (result.matchedCount === 0) {
+    if (!result) {
       throw new Error('User not found');
     }
 
-    return { success: true };
+    return result;
   }
 
   async updateAvatar(userId, avatarPath) {

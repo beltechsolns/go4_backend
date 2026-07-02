@@ -3,33 +3,47 @@ const { getProductImage, serializeProduct } = require('../utils/image');
 const { toPublicUrl, getFilePath } = require('../utils/url');
 const restaurantService = require('../services/restaurantService');
 const fileStorageService = require('../services/fileStorageService');
+const ratingService = require('../services/ratingService');
 const asyncHandler = require('../utils/asyncHandler');
 
 exports.getRestaurants = asyncHandler(async (req, res) => {
   const restaurants = await restaurantService.getAll();
-  const formatted = restaurants.map((r) => ({
-    id: r._id,
-    name: r.name,
-    description: r.description,
-    image: toPublicUrl(r.image, req) || getProductImage(null, req),
-    address: r.address,
-    rating: r.rating,
-    reviews_count: r.reviews_count || 0,
+  const formatted = await Promise.all(restaurants.map(async (r) => {
+    const stats = await ratingService.getRestaurantStats(r._id);
+    return {
+      id: r._id,
+      name: r.name,
+      description: r.description,
+      image: toPublicUrl(r.image, req) || getProductImage(null, req),
+      address: r.address,
+      rating: stats.average,
+      reviews_count: stats.count,
+    };
   }));
   successResponse(res, { restaurants: formatted, count: formatted.length });
 });
 
 exports.getRestaurantByID = asyncHandler(async (req, res) => {
   const restaurant = await restaurantService.getById(req.params.id);
+  const stats = await ratingService.getRestaurantStats(restaurant._id);
   successResponse(res, {
     id: restaurant._id,
     name: restaurant.name,
     description: restaurant.description,
     image: toPublicUrl(restaurant.image, req) || getProductImage(null, req),
     address: restaurant.address,
-    rating: restaurant.rating,
-    reviews_count: restaurant.reviews_count || 0,
+    rating: stats.average,
+    reviews_count: stats.count,
   });
+});
+
+exports.rateRestaurant = asyncHandler(async (req, res) => {
+  const { rating } = req.body;
+  if (!rating || rating < 1 || rating > 5) {
+    return badRequest(res, 'Rating must be between 1 and 5');
+  }
+  const stats = await ratingService.rateRestaurant(req.params.id, req.user.user_id, Math.round(rating));
+  successResponse(res, stats, 'Rating submitted');
 });
 
 exports.createRestaurant = asyncHandler(async (req, res) => {
@@ -58,8 +72,8 @@ exports.createRestaurant = asyncHandler(async (req, res) => {
     description: restaurant.description,
     image: toPublicUrl(restaurant.image, req) || getProductImage(null, req),
     address: restaurant.address,
-    rating: restaurant.rating,
-    reviews_count: restaurant.reviews_count || 0,
+    rating: 0,
+    reviews_count: 0,
   }, 'Restaurant created', 201);
 });
 

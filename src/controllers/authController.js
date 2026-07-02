@@ -52,7 +52,12 @@ exports.logout = (req, res) => {
 exports.forgotPassword = asyncHandler(async (req, res) => {
   const { email } = req.body;
   if (!email) return badRequest(res, 'Email required');
-  await authService.forgotPassword(email);
+  try {
+    await authService.forgotPassword(email);
+  } catch (err) {
+    console.error('[ForgotPassword] Email send failed:', err.message);
+    return successResponse(res, {}, 'If the email exists, a reset link has been sent');
+  }
   successResponse(res, {}, 'If the email exists, a reset link has been sent');
 });
 

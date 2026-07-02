@@ -26,7 +26,8 @@ exports.updateCartItem = asyncHandler(async (req, res) => {
 
 exports.removeCartItem = asyncHandler(async (req, res) => {
   await cartService.removeCartItem(req.user.user_id, req.params.id);
-  successResponse(res, {}, 'Item removed from cart');
+  const updatedCart = await cartService.getCart(req.user.user_id);
+  successResponse(res, updatedCart.map((item) => serializeCartItem(item, req)), 'Item removed from cart');
 });
 
 exports.clearCart = asyncHandler(async (req, res) => {

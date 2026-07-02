@@ -27,7 +27,7 @@ exports.getCompletedOrders = asyncHandler(async (req, res) => {
 });
 
 exports.getOrderById = asyncHandler(async (req, res) => {
-  const order = await riderService.getOrderById(req.params.id, req.user.user_id);
+  const order = await riderService.getOrderById(req.params.id);
   successResponse(res, serializeOrder(order, req));
 });
 

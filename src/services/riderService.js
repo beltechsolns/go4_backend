@@ -61,14 +61,28 @@ class RiderService {
 
     const total = await ordersCollection.countDocuments(filter);
 
+    const hydrated = await Promise.all(orders.map((o) => this._enrichOrder(o)));
+
     return {
-      orders: orders.map((order) => ({
-        id: order._id,
-        pickup_address: order.pickup_address,
-        delivery_address: order.delivery_address,
-        status: order.status,
-      })),
+      orders: hydrated,
       pagination: { total, page, limit, pages: Math.ceil(total / limit) },
+    };
+  }
+
+  async _enrichOrder(order) {
+    const db = getDB();
+    const items = await db.collection('order_items').find({ order_id: order._id }).toArray();
+    return {
+      id: order._id,
+      order_name: order.order_name || '',
+      user_name: order.user_name || '',
+      pickup_address: order.pickup_address,
+      delivery_address: order.delivery_address,
+      total_price: order.total_price,
+      status: order.status,
+      notes: order.notes || '',
+      items_count: items.length,
+      created_at: order.created_at,
     };
   }
 
@@ -80,14 +94,13 @@ class RiderService {
     return this._getRiderOrdersByStatus(riderId, ['delivered'], page, limit);
   }
 
-  async getOrderById(orderId, riderId) {
+  async getOrderById(orderId) {
     const db = getDB();
     const ordersCollection = db.collection('orders');
     const orderItemsCollection = db.collection('order_items');
 
     const order = await ordersCollection.findOne({
       _id: new ObjectId(orderId),
-      rider_id: new ObjectId(riderId),
     });
 
     if (!order) {
@@ -256,13 +269,9 @@ class RiderService {
 
     const total = await ordersCollection.countDocuments(filter);
 
+    const hydrated = await Promise.all(orders.map((o) => this._enrichOrder(o)));
     return {
-      orders: orders.map((order) => ({
-        id: order._id,
-        pickup_address: order.pickup_address,
-        delivery_address: order.delivery_address,
-        status: order.status,
-      })),
+      orders: hydrated,
       pagination: { total, page, limit, pages: Math.ceil(total / limit) },
     };
   }

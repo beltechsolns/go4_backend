@@ -54,6 +54,7 @@ router.get('/restaurants', restaurantController.getRestaurants);
 router.get('/restaurants/:id', restaurantController.getRestaurantByID);
 router.get('/restaurants/:id/products', restaurantController.getRestaurantProducts);
 router.post('/restaurants', authMiddleware, upload.single('image'), restaurantController.createRestaurant);
+router.post('/restaurants/:id/rate', authMiddleware, restaurantController.rateRestaurant);
 
 // Cart
 router.get('/cart', authMiddleware, cartController.getCart);

@@ -9,8 +9,34 @@ class OrderService {
     const orderItemsCollection = db.collection('order_items');
     const cartCollection = db.collection('cart_items');
 
+    // Generate an order name from product names
+    const productIds = items.map((i) => i.product_id).filter(Boolean);
+    const products = productIds.length > 0
+      ? await db.collection('products').find({ _id: { $in: productIds } }).toArray()
+      : [];
+    const productNames = products.map((p) => p.name).filter(Boolean);
+    const orderName = productNames.length > 0
+      ? productNames.slice(0, 2).join(', ') + (productNames.length > 2 ? ` +${productNames.length - 2} more` : '')
+      : `Order #${Date.now().toString(36).toUpperCase()}`;
+
+    // Get user name for driver visibility
+    const user = await db.collection('users').findOne({ _id: new ObjectId(userId) });
+
+    // Auto-resolve pickup address from the first product's restaurant
+    if (!pickupAddress && products.length > 0) {
+      const firstProduct = products[0];
+      if (firstProduct.restaurant_id) {
+        const restaurant = await db.collection('restaurants').findOne({ _id: new ObjectId(firstProduct.restaurant_id) });
+        if (restaurant?.address) {
+          pickupAddress = restaurant.address;
+        }
+      }
+    }
+
     const newOrder = new Order({
       user_id: userId,
+      order_name: orderName,
+      user_name: user?.name || 'Unknown',
       items,
       total_price: totalPrice,
       delivery_address: deliveryAddress,

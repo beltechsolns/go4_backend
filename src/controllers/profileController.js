@@ -12,10 +12,14 @@ exports.getProfile = asyncHandler(async (req, res) => {
 
 exports.updateProfile = asyncHandler(async (req, res) => {
   const { name, phone } = req.body;
-  if (!name || !phone) return badRequest(res, 'Name and phone required');
+  if (!name || !phone) return badRequest(res, 'Name and phone are required');
 
-  await profileService.updateProfile(req.user.user_id, name, phone);
-  successResponse(res, {}, 'Profile updated');
+  if (phone && !/^\+?[\d\s\-]{7,15}$/.test(phone)) {
+    return badRequest(res, 'Invalid phone number format');
+  }
+
+  const user = await profileService.updateProfile(req.user.user_id, { name, phone });
+  successResponse(res, serializeUser(user, req), 'Profile updated');
 });
 
 exports.uploadAvatar = asyncHandler(async (req, res) => {

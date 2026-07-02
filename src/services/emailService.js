@@ -11,7 +11,7 @@ class EmailService {
     if (!this.client) {
       const apiKey = process.env.RESEND_API_KEY;
       if (!apiKey) {
-        console.warn('RESEND_API_KEY not set — emails will not be sent');
+        console.warn('[EmailService] RESEND_API_KEY not set — emails will not be sent');
         return null;
       }
       this.client = new Resend(apiKey);
@@ -22,11 +22,13 @@ class EmailService {
   async sendPasswordResetEmail(email, token) {
     const client = this._getClient();
     if (!client) {
-      console.log(`[EmailService] Would send password reset to ${email} with token ${token}`);
+      console.log(`[EmailService] Mock send password reset to ${email} with token ${token}`);
       return { id: 'mock' };
     }
 
     const resetLink = `${this.frontendUrl}/reset-password?token=${token}`;
+
+    console.log(`[EmailService] Sending password reset email to ${email} via Resend from=${this.from}`);
 
     const { data, error } = await client.emails.send({
       from: this.from,
@@ -41,10 +43,11 @@ class EmailService {
     });
 
     if (error) {
-      console.error('[EmailService] Failed to send email:', error);
-      throw new Error('Failed to send reset email');
+      console.error('[EmailService] Resend API error:', JSON.stringify(error));
+      throw new Error(`Failed to send reset email: ${error.message || JSON.stringify(error)}`);
     }
 
+    console.log(`[EmailService] Email sent successfully to ${email}, id=${data?.id}`);
     return data;
   }
 }

@@ -84,6 +84,7 @@ function serializeOrder(order, req) {
   if (!order) return null;
   return {
     id: order._id,
+    orderName: order.order_name || '',
     status: order.status,
     totalPrice: order.total_price,
     deliveryAddress: order.delivery_address,

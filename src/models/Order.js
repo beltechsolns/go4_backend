@@ -5,6 +5,8 @@ class Order {
     this._id = data._id || new ObjectId();
     this.user_id = data.user_id ? new ObjectId(data.user_id) : null;
     this.rider_id = data.rider_id ? new ObjectId(data.rider_id) : null;
+    this.order_name = data.order_name || '';
+    this.user_name = data.user_name || '';
     this.items = data.items || [];
     this.total_price = data.total_price || 0;
     this.delivery_address = data.delivery_address;
