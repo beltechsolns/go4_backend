@@ -73,6 +73,7 @@ router.get('/orders/pending', authMiddleware, roleMiddleware(['rider']), orderCo
 router.get('/orders/delivered', authMiddleware, orderController.getDeliveredOrders);
 router.get('/orders/:id', authMiddleware, orderController.getOrderByID);
 router.put('/orders/:id/status', authMiddleware, orderController.updateOrderStatus);
+router.put('/orders/:id/confirm-delivery', authMiddleware, orderController.confirmDelivery);
 router.put('/orders/:id/cancel', authMiddleware, orderController.cancelOrder);
 
 // Profile
@@ -110,6 +111,7 @@ router.get('/rider/orders/completed', authMiddleware, roleMiddleware(['rider']),
 router.get('/rider/orders/:id', authMiddleware, roleMiddleware(['rider']), riderController.getOrderById);
 router.put('/rider/orders/:id/accept', authMiddleware, roleMiddleware(['rider']), riderController.acceptOrder);
 router.put('/rider/orders/:id/start', authMiddleware, roleMiddleware(['rider']), riderController.startDelivery);
+router.put('/rider/orders/:id/arrive', authMiddleware, roleMiddleware(['rider']), riderController.arriveOrder);
 router.put('/rider/orders/:id/complete', authMiddleware, roleMiddleware(['rider']), riderController.completeDelivery);
 router.post('/rider/location', authMiddleware, roleMiddleware(['rider']), riderController.updateLocation);
 router.put('/rider/location', authMiddleware, roleMiddleware(['rider']), riderController.updateLocation);
