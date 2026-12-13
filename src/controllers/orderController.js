@@ -54,6 +54,11 @@ exports.updateOrderStatus = asyncHandler(async (req, res) => {
   successResponse(res, {}, 'Order status updated');
 });
 
+exports.confirmDelivery = asyncHandler(async (req, res) => {
+  await orderService.confirmDelivery(req.params.id, req.user.user_id);
+  successResponse(res, {}, 'Delivery confirmed');
+});
+
 exports.cancelOrder = asyncHandler(async (req, res) => {
   await orderService.cancelOrder(req.params.id, req.user.user_id);
   successResponse(res, {}, 'Order cancelled');
