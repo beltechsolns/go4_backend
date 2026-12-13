@@ -11,8 +11,10 @@ class Order {
     this.total_price = data.total_price || 0;
     this.delivery_address = data.delivery_address;
     this.pickup_address = data.pickup_address || '';
-    this.status = data.status || 'pending'; // pending, accepted, picked_up, in_transit, delivered, cancelled
+    this.status = data.status || 'pending'; // pending, accepted, picked_up, in_transit, arrived, delivered, cancelled
     this.notes = data.notes || '';
+    this.arrived_at = data.arrived_at || null;
+    this.delivered_at = data.delivered_at || null;
     this.created_at = data.created_at || new Date();
     this.updated_at = data.updated_at || new Date();
   }
