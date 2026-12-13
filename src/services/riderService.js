@@ -2,7 +2,7 @@ const { ObjectId } = require('mongodb');
 const { getDB } = require('../config/database');
 
 const DELIVERY_FEE = 50;
-const ACTIVE_STATUSES = ['accepted', 'picked_up', 'in_transit'];
+const ACTIVE_STATUSES = ['accepted', 'picked_up', 'in_transit', 'arrived'];
 
 class RiderService {
   async getDashboard(riderId) {
@@ -218,6 +218,28 @@ class RiderService {
       status: 'in_transit',
     });
     return { message: 'Delivery started', status: order.status, id: order._id };
+  }
+
+  async arriveOrder(orderId, riderId) {
+    const order = await this._updateRiderOrder(orderId, riderId, 'in_transit', {
+      status: 'arrived',
+      arrived_at: new Date(),
+    });
+
+    // Create notification for customer
+    try {
+      const notificationService = require('./notificationService');
+      await notificationService.createNotification(
+        order.user_id,
+        'Rider Arrived',
+        'Your rider has arrived at your location.'
+      );
+    } catch (err) {
+      // Notification failure should not block arrival
+      console.error('Failed to create arrival notification:', err.message);
+    }
+
+    return { message: 'Rider arrived', status: order.status, id: order._id };
   }
 
   async completeDelivery(orderId, riderId) {
