@@ -54,6 +54,11 @@ exports.startDelivery = asyncHandler(async (req, res) => {
   successResponse(res, result, result.message);
 });
 
+exports.arriveOrder = asyncHandler(async (req, res) => {
+  const result = await riderService.arriveOrder(req.params.id, req.user.user_id);
+  successResponse(res, result, result.message);
+});
+
 exports.completeDelivery = asyncHandler(async (req, res) => {
   const result = await riderService.completeDelivery(req.params.id, req.user.user_id);
   successResponse(res, result, result.message);
