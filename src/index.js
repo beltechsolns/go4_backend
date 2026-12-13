@@ -184,8 +184,8 @@ const startServer = async () => {
     await connectDB();
 
     console.log('MongoDB connected successfully');
-
-    app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
+    
       console.log(`GO4 API server is running on port ${PORT}`);
       console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
     });
